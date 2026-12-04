@@ -86,6 +86,19 @@ extension URLSession {
         }
     }
 
+    /// Upload binary data, such as an attachment, to a JMAP service.
+    /// - Parameter type: Media type of the data, such as `application/pdf`
+    /// - Parameter url: Upload URL from ``Session/uploadURL(account:)``
+    public func jmapUpload(_ data: Data, type: String, url: URL, authorization: Authorization) async throws -> Blob {
+        let response: (Data, URLResponse) = try await upload(for: try .jmapUpload(type: type, url: url, authorization: authorization), from: data)
+        switch (response.1 as? HTTPURLResponse)?.statusCode {
+        case 401:
+            throw URLError(.userAuthenticationRequired)
+        default:
+            return try JSONDecoder().decode(Blob.self, from: response.0)
+        }
+    }
+
     /// Get JMAP session object from a service provider.
     /// - Parameter server: ``Server`` configuration for JMAP service provider
     /// - Returns: ``Session`` object containing available account(s), capabilities and service URLs

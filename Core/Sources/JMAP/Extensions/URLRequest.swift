@@ -29,6 +29,20 @@ extension URLRequest {
         return request
     }
 
+    /// Build a request that uploads binary data to a JMAP service. Pass the data to `URLSession.upload(for:from:)`.
+    /// - Parameter type: Media type of the data, such as `application/pdf`
+    /// - Parameter url: Upload URL from ``Session/uploadURL(account:)``
+    public static func jmapUpload(type: String, url: URL, authorization: Authorization) throws -> Self {
+        guard !authorization.isEmpty else {
+            throw URLError(.userAuthenticationRequired)
+        }
+        var request: Self = Self(url: url)
+        request.setJMAPHeaders(authorization: authorization)
+        request.setContentType(type)
+        request.httpMethod = "POST"
+        return request
+    }
+
     /// Request JMAP session object from a service provider.
     /// - Parameter server: ``Server`` configuration for JMAP service provider
     /// - Returns: `URLRequest` configured to GET an authenticated session with a JMAP service provider
