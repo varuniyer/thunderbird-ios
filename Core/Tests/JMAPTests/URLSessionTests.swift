@@ -31,6 +31,26 @@ struct URLSessionTests {
         #expect(mailboxes.compactMap { $0.role }.contains(.inbox) == true)
     }
 
+    @Test(arguments: Server.allCases(disabled: false)) func jmapUpload(server: Server) async throws {
+        let session: Session = try await URLSession.shared.jmapSession(server: server)
+        guard let accountID: String = session.accounts.keys.first else {
+            throw MethodError.accountNotFound
+        }
+        guard let authorization: Authorization = server.authorization else {
+            throw URLError(.userAuthenticationRequired)
+        }
+        let data: Data = "Uploaded by URLSessionTests".data(using: .utf8)!
+        let blob: Blob = try await URLSession.shared.jmapUpload(
+            data,
+            type: "text/plain",
+            url: try session.uploadURL(account: accountID),
+            authorization: authorization
+        )
+        #expect(blob.accountID == accountID)
+        #expect(blob.size == data.count)
+        #expect(!blob.blobID.isEmpty)
+    }
+
     @Test(arguments: Server.allCases(disabled: false)) func jmapSession(server: Server) async throws {
         let session: Session = try await URLSession.shared.jmapSession(server: server)
         print(session)
